@@ -214,7 +214,13 @@ static int create_default_config(const char *config_dir, const char *config_path
                                          "enabled = false\n"
                                          "corner = \"bottom-right\"\n"
                                          "size = 0.2\n"
-                                         "margin = 16\n";
+                                         "margin = 16\n"
+                                         "\n"
+                                         "[ripple]\n"
+                                         "enabled = true\n"
+                                         "radius = 60\n"
+                                         "duration = 500\n"
+                                         "color = \"ff8000\"\n";
 
     if (fputs(default_config, f) == EOF || fputc('\n', f) == EOF) {
         fclose(f);
@@ -394,6 +400,22 @@ static void sanitize_config(struct miru_config *c)
         MIRU_LOG("config: pip.margin exceeds 500, clamping");
         c->pip_margin = 500;
     }
+
+    if (c->ripple_radius < 5) {
+        MIRU_LOG("config: invalid ripple.radius, falling back to default");
+        c->ripple_radius = 60;
+    } else if (c->ripple_radius > 500) {
+        MIRU_LOG("config: ripple.radius exceeds 500, clamping");
+        c->ripple_radius = 500;
+    }
+
+    if (c->ripple_duration < 100) {
+        MIRU_LOG("config: Invalid ripple.duration, falling back to default");
+        c->ripple_duration = 500;
+    } else if (c->ripple_duration > 5000) {
+        MIRU_LOG("config: ripple.duration exceeds 5000, clamping");
+        c->ripple_duration = 5000;
+    }
 }
 
 void config_load(struct miru_config *out)
@@ -437,6 +459,13 @@ void config_load(struct miru_config *out)
     out->pip_size = 0.2;
     out->pip_corner = 3;
     out->pip_margin = 16;
+
+    out->ripple_enabled = true;
+    out->ripple_radius = 60;
+    out->ripple_duration = 500;
+    out->ripple_color_r = 1.0f;
+    out->ripple_color_g = 0.5f;
+    out->ripple_color_b = 0.0f;
 
     keybind_defaults(&out->keybinds);
 
@@ -518,6 +547,18 @@ void config_load(struct miru_config *out)
     out->pip_corner = parse_pip_corner(toml_get_string(t, "pip", "corner", "bottom-right"));
     out->pip_size = toml_get_double(t, "pip", "size", out->pip_size);
     out->pip_margin = toml_get_int(t, "pip", "margin", out->pip_margin);
+
+    out->ripple_enabled = toml_get_bool(t, "ripple", "enabled", out->ripple_enabled);
+    out->ripple_radius = toml_get_int(t, "ripple", "radius", out->ripple_radius);
+    out->ripple_duration = toml_get_int(t, "ripple", "duration", out->ripple_duration);
+    {
+        float r, g, b;
+        if (parse_hex_rgb(toml_get_string(t, "ripple", "color", "ff8000"), &r, &g, &b) == 0) {
+            out->ripple_color_r = r;
+            out->ripple_color_g = g;
+            out->ripple_color_b = b;
+        }
+    }
 
     keybinds_load(&out->keybinds, t);
 
@@ -781,7 +822,13 @@ static int write_config_file(const char *path, const struct miru_config *c)
         "enabled = %s\n"
         "corner = \"%s\"\n"
         "size = %.4g\n"
-        "margin = %ld\n",
+        "margin = %ld\n"
+        "\n"
+        "[ripple]\n"
+        "enabled = %s\n"
+        "radius = %ld\n"
+        "duration = %ld\n"
+        "color = \"%02x%02x%02x\"\n",
         c->zoom_factor,
         c->zoom_increment,
         c->zoom_max_factor,
@@ -810,7 +857,13 @@ static int write_config_file(const char *path, const struct miru_config *c)
         c->pip_enabled ? "true" : "false",
         pip_corner_name(c->pip_corner),
         c->pip_size,
-        c->pip_margin
+        c->pip_margin,
+        c->ripple_enabled ? "true" : "false",
+        c->ripple_radius,
+        c->ripple_duration,
+        (unsigned)(c->ripple_color_r * 255.0f + 0.5f),
+        (unsigned)(c->ripple_color_g * 255.0f + 0.5f),
+        (unsigned)(c->ripple_color_b * 255.0f + 0.5f)
     );
 
     fputc('\n', f);
@@ -862,6 +915,12 @@ int config_gen_interactive(void)
     c.pip_corner = 3;
     c.pip_size = 0.2;
     c.pip_margin = 16;
+    c.ripple_enabled = true;
+    c.ripple_radius = 60;
+    c.ripple_duration = 500;
+    c.ripple_color_r = 1.0f;
+    c.ripple_color_g = 0.5f;
+    c.ripple_color_b = 0.0f;
 
     keybind_defaults(&c.keybinds);
 
@@ -952,6 +1011,16 @@ int config_gen_interactive(void)
     if (prompt_double("size (0.05 - 0.5 of screen width)", c.pip_size, &c.pip_size) != 0)
         return -1;
     if (prompt_long("margin", c.pip_margin, &c.pip_margin) != 0)
+        return -1;
+
+    printf("\n--- Click Ripple ---\n");
+    if (prompt_bool("enabled", c.ripple_enabled, &c.ripple_enabled) != 0)
+        return -1;
+    if (prompt_long("radius", c.ripple_radius, &c.ripple_radius) != 0)
+        return -1;
+    if (prompt_long("duration (ms)", c.ripple_duration, &c.ripple_duration) != 0)
+        return -1;
+    if (prompt_hex_rgb("color (RRGGBB)", "ff8000", &c.ripple_color_r, &c.ripple_color_g, &c.ripple_color_b))
         return -1;
 
     sanitize_config(&c);

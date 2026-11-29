@@ -142,4 +142,17 @@ void gl_renderer_draw_status_badge(
     float cursor_buf_y
 );
 
+void gl_renderer_draw_ripple(
+    struct miru_gl_renderer *r,
+    float x,
+    float y,
+    float radius,
+    float progress,
+    float cr,
+    float cg,
+    float cb,
+    int buf_w,
+    int buf_h
+);
+
 #endif

@@ -59,6 +59,12 @@ corner = "bottom-right"
 size = 0.2
 margin = 16
 
+[ripple]
+enabled = true
+radius = 60
+duration = 500
+color = "ff8000"
+
 [keybinds]
 quit = "Esc"
 help = "SHIFT+H, SHIFT+Slash"
@@ -145,6 +151,14 @@ The currently active options are:
   `0.5`; default is `0.2`). The height follows the screen's aspect ratio.
 * `pip.margin` - distance, in pixels between the minimap and the screen edge
   (`0` - `500`; default is `16`).
+* `ripple.enabled` - shows an expanding ring where you click while the overlay
+  is active, so viewers can see clicks (default is `true`). Not available in
+  standalone spotlight mode, which is click-through.
+* `ripple.radius` - outer radius of the ring, in pixels (`5` - `500`; default is
+  `60`).
+* `ripple.duration` - how long the ripple lasts, in milliseconds (`100` -
+  `5000`; default is `500`).
+* `ripple.color` - RGB hex for the ring.
 * `keybinds` - allows you to set custom keybinds. See [Keybinds](#keybinds)
   below.
 

@@ -111,6 +111,12 @@ corner = "bottom-right"
 size = 0.2
 margin = 16
 
+[ripple]
+enabled = true
+radius = 60
+duration = 500
+color = "ff8000"
+
 [keybinds]
 quit = "Esc"
 help = "SHIFT+H, SHIFT+Slash"
@@ -180,6 +186,12 @@ redo = "CTRL+Y, CTRL+SHIFT+Z"
 	- *corner* - *top-left, top-right, bottom-left, bottom-right*.
 	- *size* - Width of the minimap as a fraction of the screen Width (0.05 - 0.5).
 	- *margin* - Distance from the screen edge in pixels.
+
+*[ripple]*
+	- *enabled* - Shows ripple when clicked (*true/false*)
+	- *radius* - Radius of the ripple
+	- *duration* - Duration of the ripple
+	- *color* - Color of the ripple
 
 *[keybinds]*
 	Rebinds the keys used while the overlay is active, e.g.

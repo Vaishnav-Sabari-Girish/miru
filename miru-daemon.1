@@ -5,7 +5,7 @@
 .nh
 .ad l
 .\" Begin generated content:
-.TH "MIRU\-DAEMON" "1" "2026\-11\-27" "Miru" "miru\-daemon Manual"
+.TH "MIRU\-DAEMON" "1" "2026\-11\-29" "Miru" "miru\-daemon Manual"
 .PP
 .SH NAME
 .PP
@@ -135,6 +135,12 @@ corner = "bottom\-right"
 size = 0\&.2
 margin = 16
 
+[ripple]
+enabled = true
+radius = 60
+duration = 500
+color = "ff8000"
+
 [keybinds]
 quit = "Esc"
 help = "SHIFT+H, SHIFT+Slash"
@@ -255,6 +261,20 @@ false (compositor\-dependent).\&
 \fBsize\fR \- Width of the minimap as a fraction of the screen Width (0.\&05 \- 0.\&5).\&
 .IP \(bu 4
 \fBmargin\fR \- Distance from the screen edge in pixels.\&
+.PD
+.PP
+.RE
+\fB[ripple]\fR
+.RS 4
+.PD 0
+.IP \(bu 4
+\fBenabled\fR \- Shows ripple when clicked (\fBtrue/false\fR)
+.IP \(bu 4
+\fBradius\fR \- Radius of the ripple
+.IP \(bu 4
+\fBduration\fR \- Duration of the ripple
+.IP \(bu 4
+\fBcolor\fR \- Color of the ripple
 .PD
 .PP
 .RE

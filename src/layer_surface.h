@@ -36,6 +36,11 @@ struct layer_surface_config {
     int pip_corner;
     float pip_size;
     float pip_margin;
+
+    bool ripple_enabled;
+    float ripple_radius;
+    int ripple_duration_ms;
+    float ripple_r, ripple_g, ripple_b;
 };
 
 struct miru_loupe {
@@ -105,6 +110,15 @@ struct miru_layer_surface {
     int pip_corner;
     float pip_size;
     float pip_margin;
+
+    double pointer_x, pointer_y;
+    bool ripple_enabled;
+    bool ripple_active;
+    double ripple_x, ripple_y;
+    long long ripple_start_ms;
+    float ripple_radius;
+    int ripple_duration_ms;
+    float ripple_r, ripple_g, ripple_b;
 };
 
 int layer_surface_create(
@@ -134,5 +148,7 @@ bool layer_surface_is_animating(const struct miru_layer_surface *ls);
 void layer_surface_add_zoom_impulse(struct miru_layer_surface *ls, float delta);
 
 int layer_surface_refresh_texture(struct miru_layer_surface *ls);
+
+void layer_surface_start_ripple(struct miru_layer_surface *ls, double x, double y);
 
 #endif

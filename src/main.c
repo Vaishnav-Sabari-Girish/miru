@@ -105,6 +105,12 @@ static int activate(
         .pip_size = (float)config->pip_size,
         .pip_corner = config->pip_corner,
         .pip_margin = (float)config->pip_margin,
+        .ripple_enabled = config->ripple_enabled,
+        .ripple_radius = (float)config->ripple_radius,
+        .ripple_duration_ms = (int)config->ripple_duration,
+        .ripple_r = config->ripple_color_r,
+        .ripple_g = config->ripple_color_g,
+        .ripple_b = config->ripple_color_b,
     };
 
     if (layer_surface_create(state, ls, capture, &ls_config) != 0) {
@@ -500,7 +506,13 @@ int main(int argc, char *argv[])
                     config.color_filter != new_config.color_filter || config.status_badge != new_config.status_badge ||
                     !keybinds_equal(&config.keybinds, &new_config.keybinds) ||
                     config.pip_enabled != new_config.pip_enabled || config.pip_corner != new_config.pip_corner ||
-                    config.pip_size != new_config.pip_size || config.pip_margin != new_config.pip_margin) {
+                    config.pip_size != new_config.pip_size || config.pip_margin != new_config.pip_margin ||
+                    config.ripple_enabled != new_config.ripple_enabled ||
+                    config.ripple_radius != new_config.ripple_radius ||
+                    config.ripple_duration != new_config.ripple_duration ||
+                    config.ripple_color_r != new_config.ripple_color_r ||
+                    config.ripple_color_g != new_config.ripple_color_g ||
+                    config.ripple_color_b != new_config.ripple_color_b) {
                     MIRU_LOG("config: change detected reloading");
                     config = new_config;
                     input_ctx.zoom_increment = (float)config.zoom_increment;
@@ -526,6 +538,12 @@ int main(int argc, char *argv[])
                             .pip_size = (float)config.pip_size,
                             .pip_corner = config.pip_corner,
                             .pip_margin = (float)config.pip_margin,
+                            .ripple_enabled = config.ripple_enabled,
+                            .ripple_radius = (float)config.ripple_radius,
+                            .ripple_duration_ms = (int)config.ripple_duration,
+                            .ripple_r = config.ripple_color_r,
+                            .ripple_g = config.ripple_color_g,
+                            .ripple_b = config.ripple_color_b,
                         };
 
                         layer_surface_apply_config(&ls, &ls_config);
