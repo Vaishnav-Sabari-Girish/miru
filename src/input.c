@@ -134,6 +134,9 @@ pointer_button(void *data, struct wl_pointer *pointer, uint32_t serial, uint32_t
     if (!ctx->ls || !ctx->ls->configured)
         return;
 
+    if (state == WL_POINTER_BUTTON_STATE_PRESSED && !ctx->ls->annotations.mode && !ctx->ls->loupe.selecting)
+        layer_surface_start_ripple(ctx->ls, ctx->ls->pointer_x, ctx->ls->pointer_y);
+
     if (ctx->ls->loupe.active && ctx->ls->loupe.selecting) {
         if (button != BTN_LEFT)
             return;
@@ -307,6 +310,8 @@ static void pointer_enter(
 
     ctx->ls->cursor_x = surface_to_buffer_x(ctx->ls, wl_fixed_to_double(x));
     ctx->ls->cursor_y = surface_to_buffer_y(ctx->ls, wl_fixed_to_double(y));
+    ctx->ls->pointer_x = ctx->ls->cursor_x;
+    ctx->ls->pointer_y = ctx->ls->cursor_y;
 
     ctx->ls->display_cursor_x = ctx->ls->cursor_x;
     ctx->ls->display_cursor_y = ctx->ls->cursor_y;
@@ -352,6 +357,9 @@ static void pointer_motion(void *data, struct wl_pointer *pointer, uint32_t time
 
     double nx = surface_to_buffer_x(ctx->ls, wl_fixed_to_double(x));
     double ny = surface_to_buffer_y(ctx->ls, wl_fixed_to_double(y));
+
+    ctx->ls->pointer_x = nx;
+    ctx->ls->pointer_y = ny;
 
     if (ctx->ls->loupe.active && ctx->ls->loupe.committed) {
         ctx->ls->cursor_x = nx;

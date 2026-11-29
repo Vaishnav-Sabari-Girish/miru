@@ -1105,6 +1105,54 @@ void gl_renderer_draw_loupe_outline(
     emit_line(r, x0, y1, x0, y0, L, T, W, H, 1.f, 0.5f, 0.f, 1.f, t, buf_w);
 }
 
+void gl_renderer_draw_ripple(
+    struct miru_gl_renderer *r,
+    float x,
+    float y,
+    float radius,
+    float progress,
+    float cr,
+    float cg,
+    float cb,
+    int buf_w,
+    int buf_h
+)
+{
+    if (!r || buf_w <= 0 || buf_h <= 0 || radius <= 0.0f || progress < 0.0f || progress >= 1.0f)
+        return;
+
+    glUseProgram(r->line_program);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    const float W = (float)buf_w;
+    const float H = (float)buf_h;
+    const int N = 48;
+
+    // two rings, the 2nd one starts a bit later
+    for (int ring = 0; ring < 2; ring++) {
+        float p = (progress - 0.25f * (float)ring) / 0.75f;
+        if (p <= 0.0f || p >= 1.0f)
+            continue;
+
+        float ease = 1.0f - (1.0f - p) * (1.0f - p);
+        float rr = radius * (0.15f + 0.85f * ease);
+        float alpha = (1.0f - p) * (ring == 0 ? 1.0f : 0.6f);
+        float thickness = 2.0f + 3.0f * (1.0f - p);
+
+        float px = x + rr;
+        float py = y;
+        for (int i = 1; i <= N; i++) {
+            float a = (float)i / (float)N * 6.2831853f;
+            float qx = x + rr * cosf(a);
+            float qy = y + rr * sinf(a);
+            emit_line(r, px, py, qx, qy, 0.0f, 0.0f, W, H, cr, cg, cb, alpha, thickness, buf_w);
+            px = qx;
+            py = qy;
+        }
+    }
+}
+
 static void emit_px_rect(
     struct miru_gl_renderer *r,
     int buf_w,

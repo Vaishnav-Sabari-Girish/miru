@@ -48,6 +48,11 @@ struct miru_config {
     int pip_corner; // 0 - top-left, 1 - top-right, 2 - bottom-left, 3 - bottom-right
     double pip_size; // width of the minimap as a fraction of the screen width
     long pip_margin; // distance from the screen edge, in logical pixels
+
+    bool ripple_enabled;
+    long ripple_radius;
+    long ripple_duration;
+    float ripple_color_r, ripple_color_g, ripple_color_b;
 };
 
 void config_load(struct miru_config *out);

@@ -11,12 +11,20 @@
 #include "viewporter-client-protocol.h"
 #include "fractional-scale-v1-client-protocol.h"
 #include "export.h"
+#include <time.h>
 
 #define SMOOTH_SPEED 12.0f
 #define ZOOM_EPSILON 0.01f
 #define CURSOR_EPSILON 0.5
 #define SPOTLIGHT_RADIUS_EPSILON 0.5f
 #define SPOTLIGHT_DIM_EPSILON 0.01f
+
+static long long now_ms(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
 
 static void fractional_scale_preferred(void *data, struct wp_fractional_scale_v1 *fs, uint32_t scale_120)
 {
@@ -229,6 +237,14 @@ int layer_surface_create(
     ls->pip_size = config->pip_size;
     ls->pip_margin = config->pip_margin;
 
+    ls->ripple_enabled = config->ripple_enabled;
+    ls->ripple_radius = config->ripple_radius;
+    ls->ripple_duration_ms = config->ripple_duration_ms;
+    ls->ripple_r = config->ripple_r;
+    ls->ripple_g = config->ripple_g;
+    ls->ripple_b = config->ripple_b;
+    ls->ripple_active = false;
+
     annotation_state_init(&ls->annotations);
 
     ls->loupe = (struct miru_loupe){
@@ -363,6 +379,15 @@ void layer_surface_apply_config(struct miru_layer_surface *ls, const struct laye
     ls->pip_size = config->pip_size;
     ls->pip_margin = config->pip_margin;
 
+    ls->ripple_enabled = config->ripple_enabled;
+    ls->ripple_radius = config->ripple_radius;
+    ls->ripple_duration_ms = config->ripple_duration_ms;
+    ls->ripple_r = config->ripple_r;
+    ls->ripple_g = config->ripple_g;
+    ls->ripple_b = config->ripple_b;
+    if (!ls->ripple_enabled)
+        ls->ripple_active = false;
+
     ls->dirty = true;
 }
 
@@ -403,6 +428,8 @@ bool layer_surface_is_animating(const struct miru_layer_surface *ls)
         return true;
     if (fabs(ls->display_cursor_y - ls->cursor_y) > CURSOR_EPSILON)
         return true;
+    if (ls->ripple_active)
+        return true;
 
     float target_r = ls->spotlight_enabled ? ls->spotlight_radius : 0.0f;
     float target_d = ls->spotlight_enabled ? ls->spotlight_dim : 0.0f;
@@ -413,6 +440,45 @@ bool layer_surface_is_animating(const struct miru_layer_surface *ls)
         return true;
 
     return false;
+}
+
+void layer_surface_start_ripple(struct miru_layer_surface *ls, double x, double y)
+{
+    if (!ls || !ls->ripple_enabled || ls->standalone_spotlight)
+        return;
+
+    ls->ripple_x = x;
+    ls->ripple_y = y;
+    ls->ripple_start_ms = now_ms();
+    ls->ripple_active = true;
+    ls->dirty = true;
+}
+
+// advances the ripple and draws it, call right before swapping buffers
+static void ripple_draw(struct miru_layer_surface *ls)
+{
+    if (!ls->ripple_active)
+        return;
+
+    float duration = ls->ripple_duration_ms > 0 ? (float)ls->ripple_duration_ms : 500.0f;
+    float progress = (float)(now_ms() - ls->ripple_start_ms) / duration;
+    if (progress >= 1.0f) {
+        ls->ripple_active = false;
+        return;
+    }
+
+    gl_renderer_draw_ripple(
+        &ls->gl,
+        (float)ls->ripple_x,
+        (float)ls->ripple_y,
+        ls->ripple_radius * (ls->scale > 1.0f ? ls->scale : 1.0f),
+        progress,
+        ls->ripple_r,
+        ls->ripple_g,
+        ls->ripple_b,
+        ls->buffer_width,
+        ls->buffer_height
+    );
 }
 
 #define PIP_MIN_ZOOM 1.01f
@@ -729,6 +795,8 @@ void layer_surface_render(struct miru_layer_surface *ls)
             miru_export_framebuffer(ls->buffer_width, ls->buffer_height, ls->export_format);
         }
 
+        ripple_draw(ls);
+
         egl_swap_buffers(&ls->egl);
         ls->dirty = ls->loupe.committed && (fabsf(ls->loupe.zoom_velocity) > 0.01f) ||
                     fabsf(ls->loupe.display_zoom - ls->loupe.zoom) > ZOOM_EPSILON;
@@ -869,6 +937,7 @@ void layer_surface_render(struct miru_layer_surface *ls)
         miru_export_framebuffer(ls->buffer_width, ls->buffer_height, ls->export_format);
     }
 
+    ripple_draw(ls);
     egl_swap_buffers(&ls->egl);
     ls->dirty = pip_wanted && !pip_drawn;
 }
