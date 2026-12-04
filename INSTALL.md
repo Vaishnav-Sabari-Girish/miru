@@ -84,29 +84,12 @@ nix profile install nixpkgs/nixos-unstable#miru
 # or: nix-env -iA nixpkgs.miru -f channel:nixos-unstable
 ````
 
-**NixOS** — if your system follows unstable:
+**NixOS:**
 
 ````nix
 environment.systemPackages = with pkgs; [
   miru
 ];
-````
-
-On stable, pull only this package from unstable:
-
-````nix
-{ config, pkgs, ... }:
-let
-  unstable = import <nixos-unstable> { config = config.nixpkgs.config; };
-in
-{
-  environment.systemPackages = [ unstable.miru ];
-}
-````
-
-````bash
-sudo nix-channel --add https://nixos.org/channels/nixos-unstable nixos-unstable
-sudo nix-channel --update
 ````
 
 **Development / bleeding edge** (optional project flake):
