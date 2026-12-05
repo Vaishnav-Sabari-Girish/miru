@@ -120,6 +120,18 @@ if has_staged $C_CHECK_SPECS; then
   fi
 fi
 
-bash scripts/gen-contributors.sh >CONTRIBUTORS && echo "Contributors file updated"
+# --- CONTRIBUTORS ----------------------------------------------------------
+# Generate to a temp file so a failing script can't truncate CONTRIBUTORS.
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+if ! bash scripts/gen-contributors.sh >"$tmp"; then
+  echo "error: scripts/gen-contributors.sh failed, commit aborted"
+  exit 1
+fi
+if ! cmp -s "$tmp" CONTRIBUTORS 2>/dev/null; then
+  cat "$tmp" >CONTRIBUTORS
+  git add CONTRIBUTORS
+  echo "Contributors file updated and staged"
+fi
 
 exit 0
