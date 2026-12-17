@@ -8,10 +8,12 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include "config.h"
-#include "toml.h"
 #include "debug.h"
 #include "export.h"
 #include "keybinds.h"
+
+#define TOML_IMPLEMENTATION
+#include "toml.h"
 
 static int parse_color_filter(const char *s)
 {

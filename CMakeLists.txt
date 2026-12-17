@@ -162,7 +162,6 @@ add_executable(
   src/debug.c
   src/input.c
   src/keybinds.c
-  src/toml.c
   src/config.c
   src/config_watch.c
   src/egl_context.c
