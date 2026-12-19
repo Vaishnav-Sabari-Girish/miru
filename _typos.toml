@@ -8,6 +8,7 @@ grimoire = "grimoire"
 Grimoire = "Grimoire"
 Ser = "Ser"
 optin = "optin"
+laf =  "laf"
 
 [files]
 extend-exclude = ["CHANGELOG.md"]

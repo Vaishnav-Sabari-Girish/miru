@@ -9,7 +9,7 @@
 #include "gl_renderer.h"
 #include "debug.h"
 #include <wayland-client-protocol.h>
-#include "help.h"
+#include "help_window.h"
 #include "font8x8_basic.h"
 #include "shaders.h"
 

@@ -1,4 +1,4 @@
-#include "help.h"
+#include "help_window.h"
 #include "version.h"
 #include <stdio.h>
 #include <stddef.h>
