@@ -1,4 +1,4 @@
-#include "help.h"
+#include "help_window.h"
 #include <stdio.h>
 #include <signal.h>
 #include <string.h>
@@ -19,30 +19,37 @@
 #include "pointer_track.h"
 #include <math.h>
 
+#define HELP_IMPLEMENTATION
+#include "help.h"
+
 #define RECAPTURE_INTERVAL_MS 200 // 5 recaptures/sec
 
-void print_help()
+void register_help(int argc, char **argv)
 {
-    miru_print_logo();
+    for (int i = 0; i < argc; i++) {
+        if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+            miru_print_logo();
+            break;
+        }
+    }
 
-    printf("Usage: miru-daemon [OPTIONS]\n\n");
+    help_add_flag("Options", "--help", "-h", "Show this help message");
+    help_add_flag("Options", "--version", "-v", "Show version information and exit");
+    help_add_flag("Options", "--gen-config", "--interactive", "Interactive config.toml wizard");
 
-    printf("Options: \n");
-    printf("    -h, --help                    Show this help message\n");
-    printf("    -v, --version                 Show version information and exit\n");
-    printf("    --gen-config, --interactive   Interactive config.toml wizard\n\n");
-    printf("Commands: \n");
-    printf("    contributors    Print the names of everyone who has contributed to miru\n\n");
-    printf("Description: \n");
-    printf("    Starts the miru-daemon. Connects to the Wayland Compositor, opens a\n");
-    printf("    control socket at $XDG_RUNTIME_DIR/miru.sock, and idles until \n");
-    printf("    a toggle command is received via miructl. No overlay is shown \n");
-    printf("    until toggled\n\n");
+    help_add_command("Commands", "contributors", "Print the names of everyone who contributed to miru");
 
-    printf("Control: \n");
-    printf("    Use \"miructl toggle\" for fullscreen magnifier,\n");
-    printf("    Use \"miructl loupe\" for rectangle region magnifie,\n ");
-    printf("    Use \"miructl quit\" to exit the running daemon\n");
+    help_add_text(
+        "Description",
+        "Starts the miru-daemon. Connects to the Wayland Compositor, opens a\n"
+        "control socket at $XDG_RUNTIME_DIR/miru.sock, and idles until\n"
+        "a toggle command is received via miructl. No overlay is shown\n"
+        "until toggled\n"
+    );
+
+    help_add_text("Controls", "Use \"miructl toggle\" for fullscreen magnifier\n");
+    help_add_text("Controls", "Use \"miructl loupe\" for region-specific magnification\n");
+    help_add_text("Controls", "Use \"miructl spotlight\" for standalone spotlight\n");
 }
 
 void print_version()
@@ -249,19 +256,22 @@ static bool begin_spotlight_fade(struct miru_layer_surface *ls)
 int main(int argc, char *argv[])
 
 {
-    if (argc > 1 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0)) {
-        print_help();
-        return 0;
-    }
-    if (argc > 1 && (strcmp(argv[1], "--version") == 0 || strcmp(argv[1], "-v") == 0)) {
+    register_help(argc, argv);
+
+    if (help_parse(argc, argv) != 0)
+        return 1;
+
+    bool version = help_was_called("--version") || help_was_called("-v");
+    bool gen_config = help_was_called("--gen-config") || help_was_called("--interactive");
+    bool contrib = help_was_called("contributors");
+    if (version) {
         print_version();
         return 0;
     }
-    if (argc > 1 && (strcmp(argv[1], "--gen-config") == 0 || strcmp(argv[1], "--interactive") == 0)) {
+    if (gen_config) {
         return config_gen_interactive() == 0 ? 0 : 1;
     }
-
-    if (argc > 1 && (strcmp(argv[1], "contributors") == 0 || strcmp(argv[1], "--contributors") == 0)) {
+    if (contrib) {
         print_contributors();
         return 0;
     }
