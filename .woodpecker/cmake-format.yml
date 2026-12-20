@@ -24,7 +24,7 @@ steps:
       - echo "Checking CMake files..."
       - |
         set -e
-        files="CMakeLists.txt"
+        files="CMakeLists.txt tests/CMakeLists.txt"
         if [ -d cmake ]; then
           for f in cmake/*.cmake; do
             [ -f "$f" ] && files="$files $f"

@@ -1,0 +1,27 @@
+when:
+  - event: push
+    branch: main
+  - event: pull_request
+
+steps:
+  unit-tests:
+    image: debian:trixie-slim
+    commands:
+      - apt-get update -qq
+      - apt-get install -y -qq
+          build-essential
+          cmake
+          pkg-config
+          ca-certificates
+          libwayland-dev
+          libpng-dev
+          libnotify-dev
+          libjpeg-dev
+          libwebp-dev
+          libegl-dev
+          libgles-dev
+          libwayland-egl1
+          wayland-protocols
+      - cmake -S . -B build-tests -DMIRU_BUILD_TESTS=ON
+      - cmake --build build-tests -j"$(nproc)"
+      - ctest --test-dir build-tests --output-on-failure

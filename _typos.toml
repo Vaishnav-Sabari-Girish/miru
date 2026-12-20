@@ -11,4 +11,4 @@ optin = "optin"
 laf =  "laf"
 
 [files]
-extend-exclude = ["CHANGELOG.md"]
+extend-exclude = ["CHANGELOG.md", "tests/acutest.h"]
