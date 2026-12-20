@@ -31,6 +31,7 @@ body = """
 {{ self::render_group(group_name="Refactoring", emoji=":recycle:") }}
 {{ self::render_group(group_name="Styling", emoji=":art:") }}
 {{ self::render_group(group_name="Build", emoji=":hammer:") }}
+{{ self::render_group(group_name="Tests", emoji=":test_tube:") }}
 
 {%- if gitea -%}
 {% if gitea.contributors | filter(attribute="is_first_time", value=true) | length != 0 %}
@@ -68,6 +69,7 @@ commit_parsers = [
     { message = "^refactor", group = ":recycle: Refactoring" },
     { message = "^style", group = ":art: Styling" },
     { message = "^build", group = ":hammer: Build" },
+    { message = "^test", group = ":test_tube: Tests" },
     { message = ".*", skip = true },
 ]
 # An array of regex based parsers to modify commit messages prior to further processing.
