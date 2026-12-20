@@ -1,4 +1,60 @@
 
+## v0.17.0 - 2026-12-20
+
+
+
+
+
+
+
+### :rocket: New features
+
+- **(help)** Added `help.h` for `--help` outputs
+
+- **(toml)** Made toml header-only
+
+- **(ripple_click)** Added ripple when clicked
+
+- **(export)** Add jpeg and webp exports
+
+- **(loupe)** Made export for loupe region specific
+
+
+
+
+
+
+### :bug: Bug fixes
+
+- **(keybinds)** Keybind could override `quit`
+
+- **(spotlight)** Spotlight exit animation
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### :art: Styling
+
+- **(help)** Add version to help window
+
+
+
+
+
+
+
+### :tada: New Contributors
+- @yvnth made their first contribution
 ## v0.16.0 - 2026-11-22
 
 
