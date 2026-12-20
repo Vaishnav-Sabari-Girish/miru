@@ -4,7 +4,7 @@ version = "2"
 silent = true
 description = "Remove build artifacts"
 language = "shell"
-run = "rm -rf build/ build-asan build-valgrind/ build-analyzer/"
+run = "rm -rf build/ build-asan build-valgrind/ build-analyzer/ build-tests/"
 
 [sigil.build]
 silent = true
@@ -27,6 +27,12 @@ silent = true
 description = "Run miru-daemon locally"
 language = "shell"
 run = "./build/miru-daemon"
+
+[sigil.test]
+silent = true
+description = "Build and run the unit tests"
+language = "shell"
+run = "cmake -S . -B build-tests -DMIRU_BUILD_TESTS=ON && cmake --build build-tests && ctest --test-dir build-tests --output-on-failure"
 
 [sigil.sanitize]
 silent = true

@@ -34,6 +34,12 @@
 │   ├── quad.vert/.frag               # The vertical/fragment shaders for the main quad.
 │   ├── line.vert/.frag               # The vertical/fragment shaders for the line texture.
 │   └── spotlight.vert/.frag          # The vertical/fragment shaders for the spotlight 
+├── tests/                            # unit tests (acutest), built with -DMIRU_BUILD_TESTS=ON
+│   ├── CMakeLists.txt                # fetches acutest.h and registers the tests with CTest
+│   ├── test_annotations.c            # annotation state, undo/redo, coordinate mapping
+│   ├── test_keybinds.c               # keybind parsing, matching, formatting, config round-trip
+│   ├── test_toml.c                   # TOML parser edge cases
+│   └── test_util.h                   # shared helpers (temp files)
 ├── scripts/
 │   └── sanitize.sh                   # ASan/UBSan, GCC analyzer and Valgrind checks (hook, CI, Grimoire) 
 └── Grimoire.toml                     # dev task runner (build/run/install/clean)

@@ -93,15 +93,17 @@ run_logged() {
   return "$rc"
 }
 
-# configure <build-dir> <compiler> <cflags> <ldflags>
+# configure <build-dir> <compiler> <cflags> <ldflags> [extra cmake args...]
 configure() {
   local dir=$1 cc=$2 cflags=$3 ldflags=$4
+  shift 4
   local -a args=(
     -S . -B "$dir" -G "Unix Makefiles"
     -DCMAKE_BUILD_TYPE=Debug
     -DCMAKE_C_COMPILER="$cc"
     -DCMAKE_C_FLAGS="$cflags"
     -DCMAKE_EXE_LINKER_FLAGS="$ldflags"
+    "$@"
   )
   if [ -n "${WAYLAND_PROTOCOLS_DIR:-}" ]; then
     args+=(-DWAYLAND_PROTOCOLS_DIR="$WAYLAND_PROTOCOLS_DIR")
@@ -118,11 +120,11 @@ configure() {
 # ---------------------------------------------------------------------------
 # Smoke tests
 #
-# miru has no unit tests yet and the daemon needs a Wayland compositor, so
-# these run everything that works without one: argument handling, config
+# The daemon needs a wayland compositor, so these smoke tests run everything that works without one; argument handling; config
 # creation and parsing (including malformed files) and the failure paths that
-# run when no compositor or daemon is reachable. CTest tests, once added to
-# CMakeLists.txt, are run after these (ASan stage only).
+# run when no compositor or daemon is reachable. The unit tests in tests/ are
+# built with -DMIRU_BUILD_TESTS=ON and run via ctest after this (ASan stage only)
+#
 #
 # A case fails when the sanitizer/valgrind exit code is returned, when the
 # process times out or dies from a signal, or when a sanitizer report shows
@@ -235,7 +237,7 @@ stage_asan() {
   log "ASan + UBSan: configuring and building in $dir/ (CC=$CC)"
   configure "$dir" "$CC" \
     "-O1 -g -fno-omit-frame-pointer -fsanitize=$san -fno-sanitize-recover=all" \
-    "-fsanitize=$san" || return 1
+    "-fsanitize=$san" -DMIRU_BUILD_TESTS=ON || return 1
   run_logged "build ($dir)" cmake --build "$dir" -j"$JOBS" || return 1
 
   # Later options win, so anything the caller exports overrides the defaults.
@@ -245,7 +247,7 @@ stage_asan() {
   log "ASan + UBSan: running smoke tests"
   smoke_suite "$dir" 60 || return 1
 
-  # A real test suite, once CMakeLists.txt defines one
+  # Unit tests (Ctests/acutest)
   if [ -f "$dir/CTestTestfile.cmake" ]; then
     log "ASan + UBSan: running ctest"
     run_logged "ctest" ctest --test-dir "$dir" --output-on-failure || return 1

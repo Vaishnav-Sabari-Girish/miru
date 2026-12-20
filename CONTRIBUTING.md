@@ -77,7 +77,7 @@ are not affected.
 
 | Stage   | What it does    |
 |--------------- | --------------- |
-| `asan`   | Builds with AddressSanitizer + UndefinedBehaviourSanitizer (leak detection included) and runs the smoke tests   |
+| `asan`   | Builds with AddressSanitizer + UndefinedBehaviourSanitizer (leak detection included) and runs the smoke tests and the unit tests   |
 | `analyzer`   | Builds with GCC's `-fanalyzer` and fails on any finding   |
 | `valgrind`   | Plain debug build, smoke tests run under Valgrind Memcheck (Optional)   |
 | `check`   | `asan` + `analyzer`. This is the default one run by the `pre-commit` hook and the CI   |
@@ -183,7 +183,32 @@ MIRU_DEBUG=1 ./build/miru-daemon
 3. Exercise the paths you touched (e.g: `miructl toggle` / `loupe` / `quit`,
    annotate, help, refresh, cursor toggle)
 4. Confirm formatting/linting hooks pass before opening a PR.
-5. Run the [memory-safety checks](#memory-safety-checks) if you touched C code.
+5. Run the [unit tests](#unit-tests). Add or update tests when you change
+   annotations, keybinds or the TOML parser.
+6. Run the [memory-safety checks](#memory-safety-checks) if you touched C code.
+
+### Unit tests
+
+Unit tests live in `tests/` and use [acutest](https://github.com/mity/acutest)
+(a single-header C test framework). They cover the code that does not need a
+Wayland compositor: `annotations`, `keybinds` and the TOML parser. They are off
+by default; enable them with `MIRU_BUILD_TESTS`:
+
+```bash
+cmake -S . -B build-tests -DMIRU_BUILD_TESTS=ON
+cmake --build build-tests
+ctest --test-dir build-tests --output-on-failure
+```
+
+`acutest.h` is downloaded once at configure time into the build directory. To
+build offline, put a copy at `tests/acutest.h` and CMake will use it instead.
+To run a single case, run the test binary directly, e.g.
+`./build-tests/tests/test_keybinds --list` or
+`./build-tests/tests/test_keybinds "parse invalid"`.
+
+New tests go in `tests/test_<module>.c` and are registered with
+`miru_add_test()` in `tests/CMakeLists.txt`. The `asan` stage of
+`scripts/sanitize.sh` builds and runs them under ASan + UBSan.
 
 ## Pull Requests
 
@@ -199,6 +224,7 @@ MIRU_DEBUG=1 ./build/miru-daemon
 ```text
 src/           daemon sources (Wayland, GL, input, config, annotations, …)
 ctl/           miructl client
+tests/         unit tests (acutest), see "Unit tests"
 scripts/       helper scripts (sanitize.sh: memory-safety checks)
 cmake/         CMake helpers (e.g. WaylandScanner.cmake, EmbedShaders.cmake)
 shaders/       The OpenGL shader files (`.vert` and `.frag`)
