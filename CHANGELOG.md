@@ -53,6 +53,15 @@
 
 
 
+
+
+
+### :test_tube: Tests
+
+- **(tests)** Add unit tests
+
+
+
 ### :tada: New Contributors
 - @yvnth made their first contribution
 ## v0.16.0 - 2026-11-22
@@ -105,6 +114,10 @@
 
 
 
+
+
+
+
 ## v0.15.0 - 2026-11-06
 
 
@@ -129,6 +142,10 @@
 ### :bug: Bug fixes
 
 - **(capture)** Rotate frames to match the output transform
+
+
+
+
 
 
 
@@ -188,6 +205,15 @@
 
 
 
+
+
+
+### :test_tube: Tests
+
+- **(hooks)** Updated githooks
+
+
+
 ## v0.13.0 - 2026-10-20
 
 
@@ -209,6 +235,10 @@
 - **(export)** Added png export and also made it configurable
 
 - **(loupe)** Add circle/ellipse loupe shapes
+
+
+
+
 
 
 
@@ -288,6 +318,10 @@
 
 
 
+
+
+
+
 ## v0.11.0 - 2026-09-27
 
 
@@ -324,6 +358,10 @@
 - **(logs)** Replace `fprintf` with logging macros
 
 - **(clang-tidy)** Add clang-tidy for linting
+
+
+
+
 
 
 
@@ -382,6 +420,10 @@
 
 
 
+
+
+
+
 ## v0.9.0 - 2026-09-11
 
 
@@ -397,6 +439,10 @@
 - **(loupe)** Add rectangle loupe mode
 
 - **(momentum)** Add zoom momentum
+
+
+
+
 
 
 
@@ -467,6 +513,10 @@
 
 
 
+
+
+
+
 ### :tada: New Contributors
 - @medrinnn made their first contribution
 ## v0.7.0 - 2026-08-29
@@ -493,6 +543,10 @@
 - **(input)** Open zoom view at last known pointer position
 
 - **(input)** Seed zoom view at pointer instead of screen center
+
+
+
+
 
 
 
@@ -561,6 +615,10 @@
 
 
 
+
+
+
+
 ## v0.5.0 - 2026-08-15
 
 
@@ -587,6 +645,10 @@
 ### :bug: Bug fixes
 
 - **(display)** Fixed the weird display bug due to gl_renderer
+
+
+
+
 
 
 
@@ -640,6 +702,10 @@
 ### :art: Styling
 
 - **(cliff)** Changelog changed
+
+
+
+
 
 
 
@@ -717,6 +783,10 @@
 
 
 
+
+
+
+
 ## v0.3.0 - 2026-07-30
 
 
@@ -745,6 +815,10 @@
 - **(spotlight)** Fixed the lag and weird movements.
 
 - **(toml)** Clear current_section to avoid malformed headers
+
+
+
+
 
 
 
@@ -804,6 +878,10 @@
 - **(capture)** Support ABGR8888 and XBGR8888 screencopy formats
 
 - **(make)** You can now use `make` to also compile
+
+
+
+
 
 
 
@@ -907,6 +985,10 @@
 - **(tag)** Removed git commit hash from version_number
 
 - **(version_number)** Add a `--version` flag to `miru-daemon`
+
+
+
+
 
 
 
