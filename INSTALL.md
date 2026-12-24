@@ -132,6 +132,18 @@ sudo apk add miru@testing
 > [Setting up a keybind](./KEYBINDS.md#setting-up-a-keybind)). Use a compositor
 > that provides `wlr-layer-shell` and `wlr-screencopy`, such as Sway or Niri.
 
+### OpenSUSE Tumbleweed
+
+[![build result](https://build.opensuse.org/projects/home:vaishnavs/packages/miru/badge.svg?type=default)](https://build.opensuse.org/package/show/home:vaishnavs/miru)
+
+Install for OpenSUSE Tumbleweed
+
+```bash
+sudo zypper addrepo https://download.opensuse.org/repositories/home:/vaishnavs/openSUSE_Tumbleweed/home:vaishnavs.repo
+sudo zypper refresh
+sudo zypper install miru
+```
+
 ### Homebrew (Linuxbrew)
 
 ````bash
